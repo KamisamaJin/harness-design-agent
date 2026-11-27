@@ -17,7 +17,8 @@
   ],
   "vars": {
     "PAGES_ORIGIN": "https://kamisamajin.github.io",
-    "AI_MODEL": "@cf/qwen/qwen3.8-27b",
+    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "AI_FALLBACK_MODEL": "@cf/qwen/qwen3.8-27b",
     "DAILY_RUN_LIMIT": "5"
   }
 }

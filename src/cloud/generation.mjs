@@ -10,10 +10,12 @@ const modelTools = tools.map(({ name, description, inputSchema }) => ({
   type: 'function',
   function: { name, description, parameters: inputSchema },
 }));
-const modelOptions = { timeout: '2 minutes', retries: { limit: 1, delay: '3 seconds' } };
+const modelOptions = { timeout: '80 seconds', retries: { limit: 0, delay: '1 second' } };
+const fallbackOptions = { ...modelOptions, timeout: '2 minutes' };
+const toolOptions = { timeout: '30 seconds', retries: { limit: 1, delay: '3 seconds' } };
 const playOptions = { timeout: '60 seconds', retries: { limit: 2, delay: '22 seconds', backoff: 'constant' } };
 
-async function nextMove(env, messages, screenshot) {
+async function nextMove(env, model, messages, screenshot) {
   const latest = screenshot ? [{
     role: 'user',
     content: [
@@ -21,12 +23,12 @@ async function nextMove(env, messages, screenshot) {
       { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${screenshot}` } },
     ],
   }] : [];
-  const response = await env.AI.run(env.AI_MODEL, {
+  const response = await env.AI.run(model, {
     messages: [...messages, ...latest],
     tools: modelTools,
     tool_choice: 'required',
     parallel_tool_calls: false,
-    reasoning_effort: 'low',
+    ...(model.startsWith('@cf/qwen/') ? { reasoning_effort: 'low' } : {}),
     max_completion_tokens: 5000,
     temperature: 0.45,
     stream: false,
@@ -147,7 +149,15 @@ export class Generation extends WorkflowEntrypoint {
     let published = false;
     try {
       for (let turn = 1; turn <= 15 && !published; turn++) {
-        const decision = await step.do(`choose tool ${turn}`, modelOptions, () => nextMove(this.env, messages, screenshot));
+        let decision;
+        try {
+          decision = await step.do(`choose tool ${turn}`, modelOptions,
+            () => nextMove(this.env, this.env.AI_MODEL, messages, screenshot));
+        } catch (error) {
+          if (!this.env.AI_FALLBACK_MODEL) throw error;
+          decision = await step.do(`fallback model ${turn}`, fallbackOptions,
+            () => nextMove(this.env, this.env.AI_FALLBACK_MODEL, messages, screenshot));
+        }
         screenshot = undefined;
         const calls = decision.calls;
         if (!calls.length) {
@@ -161,7 +171,7 @@ export class Generation extends WorkflowEntrypoint {
         for (const [index, call] of calls.entries()) {
           const operation = `${turn}-${index + 1}`;
           const play = call.function?.name === 'play_prototype';
-          const checkpoint = await step.do(`run tool ${operation}`, play ? playOptions : modelOptions,
+          const checkpoint = await step.do(`run tool ${operation}`, play ? playOptions : toolOptions,
             () => runTool(this.env, id, operation, call));
           messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(checkpoint.output) });
           if (checkpoint.shot) {
