@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="试玩 Design Agent 从一段需求文字生成的手机原型。">
+  <title>Design Agent · 手机原型试玩</title>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #1b2925;
+      background: #f5f5ef;
+      font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid #267657; outline-offset: 4px; }
+    header { border-bottom: 1px solid #e4e5dc; }
+    .bar, main { max-width: 1120px; margin: 0 auto; padding-inline: 32px; }
+    .bar { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; }
+    .mark { width: 28px; height: 28px; background: #235943; border-radius: 9px; position: relative; }
+    .mark::before, .mark::after { content: ""; position: absolute; width: 9px; height: 13px; border: 1.5px solid #d7e9b8; border-radius: 3px; transform: rotate(16deg); }
+    .mark::before { top: 6px; left: 8px; }
+    .mark::after { top: 9px; left: 12px; background: #235943; }
+    .bar a { font-size: 14px; text-decoration: none; color: #205845; font-weight: 650; padding-block: 10px; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 397px); gap: clamp(30px, 6vw, 85px); align-items: start; padding-block: 60px; }
+    h1 { margin: 0 0 17px; font-size: clamp(35px, 5vw, 62px); letter-spacing: -.07em; line-height: 1.12; }
+    .intro { color: #506159; line-height: 1.7; margin: 0 0 28px; }
+    .examples { display: grid; gap: 11px; }
+    .example { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 16px; border: 1px solid #dfe5d9; border-radius: 14px; background: #fffefa; text-decoration: none; }
+    .example:hover { border-color: #8ca998; background: #fbfcf7; }
+    .example strong, .example small { display: block; }
+    .example small { font-size: 13px; color: #506159; line-height: 1.6; margin-top: 4px; }
+    .cta { color: #205845; font-size: 14px; font-weight: 680; white-space: nowrap; }
+    .local { color: #506159; line-height: 1.7; font-size: 14px; margin: 24px 0 0; }
+    .local a { color: #205845; text-underline-offset: 3px; }
+    .dock { display: grid; gap: 8px; margin: 0; }
+    .phone { overflow: hidden; border: 1px solid #172922; border-radius: 29px; padding: 5px; background: #fcfcf6; box-shadow: 0 14px 38px #21312920; }
+    .phone::before, .phone::after { content: ""; display: block; margin-inline: auto; border-radius: 99px; background: #23342b; }
+    .phone::before { width: 43px; height: 8px; margin-block: 8px; }
+    .phone::after { width: 75px; height: 3px; margin-block: 6px; }
+    iframe { width: 100%; height: clamp(520px, 67vh, 700px); display: block; border: 0; border-radius: 6px; }
+    figcaption { color: #506159; font-size: 13px; text-align: center; }
+    @media (max-width: 730px) {
+      .bar, main { padding-inline: 18px; }
+      .bar { min-height: 58px; }
+      main { grid-template-columns: minmax(0, 1fr); padding-block: 32px; }
+      .dock { justify-self: center; width: min(100%, 400px); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <span class="brand"><span class="mark" aria-hidden="true"></span>Design Agent</span>
+      <a href="https://github.com/KamisamaJin/harness-design-agent">源代码 ↗</a>
+    </div>
+  </header>
+  <main>
+    <section aria-labelledby="intro">
+      <h1 id="intro">一句需求，生成可试玩的手机原型</h1>
+      <p class="intro">Agent 自己设计交互、操作浏览器并修改草稿。下面是两次实际生成并通过试玩的版本。</p>
+      <div class="examples">
+        <a class="example" href="demos/appointment.html">
+          <span><strong>赴约 · 到达助手</strong><small>预计迟到时，试试请求保留预约、改乘出租车或改约。</small></span>
+          <span class="cta">试玩 ↗</span>
+        </a>
+        <a class="example" href="demos/focus.html">
+          <span><strong>专注一下</strong><small>开始一次 30 秒冲刺，暂停后带着原任务继续计时。</small></span>
+          <span class="cta">试玩 ↗</span>
+        </a>
+      </div>
+      <p class="local">想输入自己的需求？<a href="https://github.com/KamisamaJin/harness-design-agent#启动">在本机运行工作台</a>。</p>
+    </section>
+    <figure class="dock">
+      <div class="phone"><iframe src="demos/appointment.html" title="可操作的赴约原型" sandbox="allow-scripts"></iframe></div>
+      <figcaption>在上方直接试玩预约迟到的场景</figcaption>
+    </figure>
+  </main>
+</body>
+</html>

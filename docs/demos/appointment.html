@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>赴约 · 到达助手</title>
+<style>
+:root{--ink:#20183b;--muted:#655f77;--paper:#f7f6f1;--purple:#5333cc;--pale:#ede8fb;--line:#e6e0eb;--white:#fff;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#eae6f0;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,h1:focus-visible{outline:3px solid #a084ff;outline-offset:3px}
+.shell{max-width:480px;margin:auto;min-height:100dvh;background:var(--paper)}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #e8e3e9}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:.08em}
+.brand svg{width:29px;height:29px}
+.demo{border:1px solid #dcd4e9;background:transparent;color:#52456d;border-radius:50px;padding:0 12px;min-height:44px;font-size:12px;display:flex;align-items:center;gap:5px}
+main{padding:17px 20px 124px}
+.appt{display:flex;align-items:center;gap:12px;margin:0 1px 16px}
+.calendar{width:42px;height:44px;border-radius:11px;background:#fff;border:1px solid var(--line);display:grid;place-content:center;text-align:center;line-height:1.04}
+.calendar small{font-size:9px;color:var(--muted);margin-bottom:3px}
+.calendar b{font-family:var(--serif);font-size:21px}
+.appt h2{font-size:15px;margin:0 0 3px}
+.appt p{margin:0;color:var(--muted);font-size:12px}
+.clock{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:12px}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:#21153f;color:white;border-radius:21px;min-height:230px;padding:20px}
+.map{position:absolute;right:0;top:0;width:59%;height:100%;z-index:-1}
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#23163d;background:#f5cb8c;border-radius:30px;padding:6px 9px}
+.flag i{width:6px;height:6px;background:#7f4315;border-radius:50%}
+.flag.ok{background:#dfefd1}
+.hero h1{font-size:25px;letter-spacing:.01em;margin:13px 0 0;line-height:1.2}
+.eta{font:normal 61px/.99 var(--serif);letter-spacing:-.055em;font-variant-numeric:lining-nums;margin-top:5px}
+.hero p{font-size:12px;color:#dfd5f2;margin:10px 0 0}
+.hero .place{display:flex;gap:6px;align-items:center;margin-top:13px;border-top:1px solid #ffffff27;padding-top:10px;color:#f3edff}
+.hero .place svg{width:13px;height:13px}
+.options{margin-top:20px}
+.compare{display:grid;grid-template-columns:repeat(3,1fr);margin:11px 0 0;background:#eee8f7;border-radius:12px;padding:9px 0}
+.compare div{padding:0 10px}
+.compare div+div{border-left:1px solid #d9cde8}
+.compare span,.compare b{display:block}
+.compare span{font-size:11px;color:#5c5170;margin-bottom:2px}
+.compare b{font-size:13px;font-variant-numeric:tabular-nums}
+.notice{margin:12px 0 0;padding:10px 12px;border-radius:11px;background:#faeacf;color:#543515;line-height:1.5}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;gap:8px}
+.section-heading h2{margin:0;font-size:18px}
+.section-heading span{color:var(--muted);font-size:11px;text-align:right}
+.cards{display:grid;gap:8px}
+.option{width:100%;min-height:68px;text-align:left;display:grid;grid-template-columns:37px minmax(0,1fr) 18px;gap:10px;align-items:center;padding:10px 12px;border-radius:13px;background:white;border:1px solid var(--line);color:var(--ink)}
+.option[aria-pressed=true]{border-color:#7456de;background:#f0ebff;box-shadow:0 0 0 1px #7456de inset}
+.icon{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#f1eef8;color:#6148a2}
+.option[aria-pressed=true] .icon{color:#5333cc;background:#e5dcfd}
+.icon svg{width:19px;height:19px}
+.option strong{display:block;font-size:14px;margin-bottom:3px}
+.option small{font-size:11px;color:#605772;display:block;line-height:1.4}
+.mark{height:17px;width:17px;border:1px solid #b4a9c6;border-radius:50%;display:grid;place-items:center}
+.option[aria-pressed=true] .mark{border-color:var(--purple)}
+.option[aria-pressed=true] .mark:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--purple)}
+.footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);background:#f7f6f1;border-top:1px solid #e4dfeb;padding:11px 20px max(12px,env(safe-area-inset-bottom));z-index:2}
+.primary{width:100%;min-height:48px;padding:9px 15px;border:0;border-radius:12px;background:var(--purple);color:white;font-weight:750;font-size:15px;display:flex;align-items:center;justify-content:center;gap:9px}
+.primary:disabled{opacity:.55;cursor:default}
+.footer p{text-align:center;font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.4}
+.secondary{background:none;border:0;color:#4e32b7;min-height:44px;width:100%;font-weight:700}
+.detail{margin-top:15px;padding:15px;background:white;border:1px solid var(--line);border-radius:14px;line-height:1.55}
+.detail p{margin:0;color:var(--muted)}
+.detail b{display:block;margin-bottom:4px}
+dialog{width:min(calc(100% - 32px),440px);max-height:90dvh;border:0;border-radius:22px;padding:20px;color:var(--ink);background:var(--paper);box-shadow:0 15px 50px #21153f33}
+dialog::backdrop{background:#201439a0}
+dialog h2{margin:0 0 8px;font-size:22px}
+dialog p{color:var(--muted);line-height:1.55;margin:0 0 15px}
+dialog .primary{margin-top:12px}
+.list{display:grid;gap:8px}
+.scenario{min-height:46px;padding:8px 12px;text-align:left;border-radius:10px;background:white;color:var(--ink);border:1px solid var(--line)}
+.scenario[aria-pressed=true]{border-color:var(--purple);background:#f0ebff}
+[hidden]{display:none!important}
+@media(max-width:355px){main{padding-inline:14px}header{padding-inline:15px}.hero{padding-inline:15px}.option{gap:8px}.eta{font-size:54px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#5333cc"/><path d="M8 22 13 12l4 6 7-9m-5 0h5v5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>赴约</div>
+<button class="demo" id="demo" type="button">演示场景 <span aria-hidden="true">⌄</span></button>
+</header>
+<main>
+<section class="appt" aria-label="预约信息">
+<div class="calendar" aria-hidden="true"><small>11月</small><b>27</b></div>
+<div><h2>洗牙预约</h2><p id="appointment">今天 14:00 · 青禾口腔</p></div>
+<time class="clock" datetime="13:47">现在 13:47</time>
+</section>
+<section class="hero" aria-labelledby="title">
+<svg class="map" viewBox="0 0 215 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="fade"><stop offset="0" stop-color="#21153f"/><stop offset=".48" stop-color="#21153f" stop-opacity="0"/></linearGradient><pattern id="blocks" width="46" height="37" patternUnits="userSpaceOnUse" patternTransform="rotate(-19)"><rect x="2" y="2" width="41" height="32" rx="5" fill="#39275c"/><path d="M3 20h39m-18-18v32" stroke="#2c204a" stroke-width="2"/></pattern></defs>
+<rect width="215" height="230" fill="url(#blocks)"/>
+<path d="M85 235c41-44 15-59 55-84 32-19 61-23 89-76" fill="none" stroke="#564185" stroke-width="20" opacity=".65"/>
+<path d="M29-8l41 67 45 19 42 94 71 17M45 214l35-74 56-16 33-60 50-22" fill="none" stroke="#6b538f" stroke-width="3"/>
+<path d="M104 160l22-17-12-32 35-16 18-33" fill="none" stroke="#b49aff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="104" cy="160" r="11" fill="#b49aff" opacity=".25"/><circle cx="104" cy="160" r="5" fill="#e5d8ff"/>
+<path d="M167 65s-12-12-12-20a12 12 0 0 1 24 0c0 8-12 20-12 20z" fill="#f5cb8c"/><circle cx="167" cy="45" r="4" fill="#533b51"/>
+<rect width="215" height="230" fill="url(#fade)"/>
+</svg>
+<div class="flag" id="flag"><i></i><span id="badge">预计迟到 8 分钟</span></div>
+<h1 id="title" tabindex="-1">预计到达</h1>
+<div class="eta" id="eta">14:08</div>
+<p id="hero-copy">按当前公交路线估算</p>
+<p class="place"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>青禾口腔 · 湖滨路 18 号</p>
+</section>
+<div class="compare" id="compare" aria-label="预约与到达时间对照">
+<div><span>原预约</span><b>14:00</b></div><div><span>公交到达</span><b>14:08</b></div><div><span>若前台同意</span><b>余量 2 分钟</b></div>
+</div>
+<p class="notice" id="notice" role="status" hidden></p>
+<section class="options" id="options" aria-labelledby="choices-title">
+<div class="section-heading"><h2 id="choices-title">怎么保住预约？</h2><span id="policy">可申请保留至 14:10</span></div>
+<div class="cards" id="cards"></div>
+</section>
+<div class="detail" id="detail" hidden><b id="detail-title"></b><p id="detail-copy"></p></div>
+</main>
+<div class="footer"><button type="button" class="primary" id="action"></button><p id="foot"></p></div>
+</div>
+<dialog id="scene" aria-labelledby="scene-title">
+<h2 id="scene-title">演示场景</h2><p>切换场景会重置本次演示。</p>
+<div class="list" id="scenarios"></div>
+<button class="secondary" type="button" data-close="scene">返回</button>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheet-title">
+<h2 id="sheet-title"></h2><p id="sheet-copy"></p>
+<div class="list" id="slots"></div>
+<button class="primary" type="button" id="confirm"></button>
+<button class="secondary" type="button" data-close="sheet">返回方案</button>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const icons = {
+ hold:'<path d="M20 11a7 7 0 0 1-7 7H5l2-3a7 7 0 1 1 13-4z"/><path d="M9 11h7m-7 3h4"/>',
+ ride:'<path d="m5 11 2-5h10l2 5m-15 0h16v7H4zM6 18v2m12-2v2M7 14h2m6 0h2"/>',
+ change:'<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16m-10 6 2 2 3-4"/>'
+};
+const scenarios = {
+ grace:{label:'可保留至 14:10', policy:'前台可保留至 14:10', options:['hold','ride','change']},
+ full:{label:'时段已满，无法保留', policy:'前台无法保留原时段', options:['ride','change']},
+ declined:{label:'发出请求后，前台拒绝保留', policy:'前台可受理保留请求', options:['hold','ride','change']}
+};
+const choices = {
+ hold:{title:'请前台保留', sub:'继续坐公交 · 向前台发送预计到达时间', action:'请求保留预约', note:'收到前台确认后，预约才会延长'},
+ ride:{title:'改乘出租车', sub:'预计 13:57 到 · 约 ¥24', action:'查看打车方案', note:'到达时间和费用为演示估算'},
+ change:{title:'改约今天稍晚', sub:'最早可约 14:40', action:'查看可改约时段', note:'确认新时段后释放原时段'}
+};
+const initialScene = new URLSearchParams(location.search).get('scenario');
+let current = Object.hasOwn(scenarios, initialScene) ? initialScene : 'grace';
+let selected, result, slot, rejected, held, changedTo, pending, replyTimer;
+const scene = byId('scene');
+const sheet = byId('sheet');
+function reset() {
+  clearTimeout(replyTimer);
+  pending = false;
+  selected = null;
+  result = null;
+  slot = null;
+  rejected = false;
+  held = false;
+  changedTo = null;
+  draw();
+}
+function available() {
+  return rejected || held ? ['ride','change'] : scenarios[current].options;
+}
+function draw() {
+  const availableOptions = available();
+  if (!availableOptions.includes(selected)) selected = availableOptions[0];
+  const choice = choices[selected];
+  byId('cards').innerHTML = availableOptions.map(key => {
+    const option = choices[key];
+    return '<button class="option" type="button" data-choice="'+key+'" aria-pressed="'+(key === selected)+'"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[key]+'</svg></span><span><strong>'+option.title+'</strong><small>'+option.sub+'</small></span><span class="mark" aria-hidden="true"></span></button>';
+  }).join('');
+  byId('policy').textContent = held ? '前台已保留至 14:10' : rejected ? '前台无法保留原时段' : scenarios[current].policy;
+  byId('appointment').textContent = '今天 '+(changedTo || '14:00')+' · 青禾口腔';
+  const badge = byId('badge');
+  const eta = byId('eta');
+  const title = byId('title');
+  const heroCopy = byId('hero-copy');
+  badge.textContent = pending ? '等待前台回复' : result ? result.badge : held ? '前台已确认' : '预计迟到 8 分钟';
+  byId('flag').classList.toggle('ok', !!(result && result.ok) || held);
+  title.textContent = result ? result.title : '预计到达';
+  eta.textContent = result ? result.time : '14:08';
+  heroCopy.textContent = result ? result.copy : held ? '预约保留至 14:10' : '按当前公交路线估算';
+  byId('compare').hidden = current !== 'grace' || held || !!result;
+  byId('notice').hidden = !pending && (!rejected || !!result);
+  byId('notice').textContent = pending ? '已发送 14:08 的预计到达时间。等待期间可查看其他方案。' : rejected ? '前台无法保留原时段。可改乘出租车赶上原预约，或改约今天稍晚。' : '';
+  byId('options').hidden = !!result;
+  byId('detail').hidden = !result;
+  byId('detail-title').textContent = result ? result.detailTitle : '';
+  byId('detail-copy').textContent = result ? result.detail : '';
+  byId('action').textContent = result ? (changedTo ? '重新演示' : '查看其他方案') : pending && selected === 'hold' ? '等待确认中' : choice.action;
+  byId('action').disabled = pending && selected === 'hold';
+  byId('foot').textContent = result ? '演示数据 · 无真实预约操作' : choice.note;
+}
+byId('cards').addEventListener('click', event => {
+  const button = event.target.closest('[data-choice]');
+  if (!button) return;
+  selected = button.dataset.choice;
+  draw();
+  byId('cards').querySelector('[data-choice="'+selected+'"]').focus();
+});
+byId('demo').addEventListener('click', () => {
+  byId('scenarios').innerHTML = Object.entries(scenarios).map(([key, value]) =>
+    '<button type="button" class="scenario" data-scenario="'+key+'" aria-pressed="'+(key === current)+'">'+value.label+'</button>'
+  ).join('');
+  scene.showModal();
+});
+byId('scenarios').addEventListener('click', event => {
+  const button = event.target.closest('[data-scenario]');
+  if (!button) return;
+  current = button.dataset.scenario;
+  reset();
+  scene.close();
+});
+function showChoices() {
+  if (changedTo) reset();
+  else {
+    if (held && selected === 'hold') selected = 'ride';
+    result = null;
+    draw();
+  }
+  byId('title').focus();
+}
+function openSheet() {
+  if (result) {
+    showChoices();
+    return;
+  }
+  const dialogText = {
+    hold:['请求前台保留','将告知青禾口腔你预计 14:08 到，原预约为 14:00。','发送保留请求'],
+    ride:['出租车方案','预计 13:57 到，距离预约还有 3 分钟。预计费用 ¥24。','采用打车方案'],
+    change:['选择新的预约时间','今天 · 青禾口腔 · 洗牙。确认后释放原 14:00 时段。','确认改约']
+  }[selected];
+  byId('sheet-title').textContent = dialogText[0];
+  byId('sheet-copy').textContent = dialogText[1];
+  byId('confirm').textContent = dialogText[2];
+  slot = null;
+  byId('slots').innerHTML = selected === 'change' ? ['14:40','15:20'].map(time =>
+    '<button class="scenario" type="button" data-slot="'+time+'" aria-pressed="false">今天 '+time+'</button>'
+  ).join('') : '';
+  byId('confirm').disabled = selected === 'change';
+  sheet.showModal();
+}
+byId('slots').addEventListener('click', event => {
+  const button = event.target.closest('[data-slot]');
+  if (!button) return;
+  slot = button.dataset.slot;
+  byId('slots').querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', item === button));
+  byId('confirm').disabled = false;
+});
+byId('confirm').addEventListener('click', () => {
+  if (selected === 'change' && !slot) return;
+  if (selected === 'hold') {
+    pending = true;
+    sheet.close();
+    draw();
+    byId('title').focus();
+    replyTimer = setTimeout(() => {
+      pending = false;
+      if (current === 'declined') {
+        rejected = true;
+        byId('notice').setAttribute('tabindex', '-1');
+        draw();
+        if (!sheet.open && !scene.open) byId('notice').focus();
+        return;
+      }
+      held = true;
+      if (!result && !sheet.open) {
+        result = {ok:true, badge:'前台已确认', title:'预约已保留', time:'14:10', copy:'最晚签到 · 预计 14:08 到', detailTitle:'还有 2 分钟余量', detail:'到店后请直接到前台签到。如预计超过 14:10，可查看其他方案。'};
+      }
+      draw();
+      if (!sheet.open && !scene.open) byId('title').focus();
+    }, 750);
+    return;
+  }
+  if (selected === 'ride') {
+    result = {ok:true, badge:'预计提前 3 分钟', title:'已选打车方案', time:'13:57', copy:'预计到达 · 原预约 14:00', detailTitle:'下一步：前往上车点', detail:'模拟上车点为湖滨路公交站。费用估算约 ¥24。'};
+  } else {
+    changedTo = slot;
+    clearTimeout(replyTimer);
+    pending = false;
+    held = false;
+    result = {ok:true, badge:'改约成功', title:'新的预约时间', time:slot, copy:'今天 · 青禾口腔', detailTitle:'原 14:00 时段已释放', detail:'按新时间到前台签到。'};
+  }
+  sheet.close();
+  draw();
+  byId('title').focus();
+});
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => byId(button.dataset.close).close()));
+byId('action').addEventListener('click', openSheet);
+reset();
+</script>
+</body>
+</html>

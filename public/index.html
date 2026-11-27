@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Agent · 手机原型工作台</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" type="module"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Design Agent</a>
+      <span class="mast-label">手机原型工作台</span>
+    </div>
+  </header>
+  <main class="workbench">
+    <section class="workspace" aria-labelledby="page-title">
+      <div class="intro">
+        <h1 id="page-title">从需求到手机原型</h1>
+        <p>描述你想解决的问题，Agent 会设计交互、试玩并交付预览。</p>
+      </div>
+      <form id="brief-form" class="card brief-card">
+        <div class="field-top">
+          <label for="brief">业务需求</label>
+          <span id="length">0 / 4000</span>
+        </div>
+        <textarea id="brief" name="brief" maxlength="4000" required spellcheck="false" placeholder="用户遇到了什么问题？你希望发生什么改变？"></textarea>
+        <div class="form-footer">
+          <p id="form-message" role="alert" hidden></p>
+          <button id="submit" class="primary" type="submit" disabled>生成原型 <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+      <section id="run" class="card run-card" aria-labelledby="run-title" hidden>
+        <div class="section-line">
+          <h2 id="run-title">Agent 工作记录</h2>
+          <span id="status" class="status" role="status"></span>
+        </div>
+        <p id="run-error" class="error" role="alert" hidden></p>
+        <ol id="events" class="event-list"></ol>
+        <div id="decision" class="decision" hidden>
+          <h3 id="prototype-title"></h3>
+          <p id="idea"></p>
+          <p id="summary"></p>
+          <details id="revision-history">
+            <summary>版本改动</summary>
+            <ul id="change-list"></ul>
+          </details>
+          <details id="assumptions">
+            <summary>原型中的业务假设</summary>
+            <ul id="assumption-list"></ul>
+          </details>
+        </div>
+        <details id="evidence" hidden>
+          <summary id="evidence-label">试玩记录</summary>
+          <div id="plays" class="plays"></div>
+        </details>
+      </section>
+    </section>
+    <section class="preview" aria-labelledby="preview-title">
+      <div class="section-line">
+        <h2 id="preview-title">手机预览</h2>
+        <span id="revision" class="revision" hidden></span>
+      </div>
+      <div class="desk">
+        <div class="device">
+          <div class="device-top" aria-hidden="true"><span></span></div>
+          <div id="empty-preview" class="empty-preview">
+            <div class="screen-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p>原型将在此显示</p>
+          </div>
+          <iframe id="prototype" title="可交互的手机原型" sandbox="allow-scripts" hidden></iframe>
+          <div class="device-bottom" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+      <div id="share" class="card share-card" hidden>
+        <label for="share-link">在手机上打开</label>
+        <div class="share-line">
+          <input id="share-link" readonly aria-describedby="share-hint">
+          <button id="copy-link" type="button" class="secondary">复制</button>
+          <a id="open-link" class="secondary" target="_blank" rel="noopener noreferrer">打开 ↗</a>
+        </div>
+        <p id="share-hint">同一网络下可通过手机打开此链接。</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

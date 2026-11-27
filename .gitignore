@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Local runs and browser artifacts
+output/
+.playwright-cli/
+playwright-report/
+test-results/
+coverage/
+*.log
+*.pid
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
