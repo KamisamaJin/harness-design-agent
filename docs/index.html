@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="试玩 Design Agent 从一段需求文字生成的手机原型。">
   <title>Design Agent · 手机原型试玩</title>
+  <script src="cloud.js" type="module"></script>
   <style>
     :root {
       color-scheme: light;
@@ -29,6 +30,24 @@
     main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 397px); gap: clamp(30px, 6vw, 85px); align-items: start; padding-block: 60px; }
     h1 { margin: 0 0 17px; font-size: clamp(35px, 5vw, 62px); letter-spacing: -.07em; line-height: 1.12; }
     .intro { color: #506159; line-height: 1.7; margin: 0 0 28px; }
+    .generator { background: #fffefa; border: 1px solid #dfe5d9; border-radius: 14px; padding: 18px; margin-bottom: 30px; }
+    .generator h2, .examples-title { margin: 0 0 12px; font-size: 18px; }
+    .generator label { display: block; font-size: 14px; font-weight: 650; margin: 14px 0 6px; }
+    .generator textarea, .generator input { width: 100%; border: 1px solid #dfe5d9; border-radius: 9px; padding: 10px; color: inherit; background: #f8f9f4; font: inherit; }
+    .generator textarea { min-height: 94px; resize: vertical; }
+    .generator button, .open-preview { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 13px; border: 0; border-radius: 8px; font: 650 14px system-ui, sans-serif; background: #205845; color: #fff; text-decoration: none; cursor: pointer; }
+    .generator button { margin-top: 13px; }
+    .generator button:disabled { background: #e7eddf; color: #59685e; cursor: default; }
+    .generator :focus-visible { outline: 2px solid #267657; outline-offset: 3px; }
+    .generator [role=status], .generator [role=alert], .generator li { font-size: 13px; line-height: 1.6; }
+    .generator [role=status] { color: #506159; }
+    .generator [role=alert] { color: #9d4038; }
+    .generator ol { padding-left: 23px; }
+    .open-preview { justify-self: center; margin-top: 5px; }
+    .report { margin-top: 14px; }
+    .report h3, .report p { margin: 0 0 7px; }
+    .report p { color: #506159; font-size: 13px; line-height: 1.6; }
+    [hidden] { display: none !important; }
     .examples { display: grid; gap: 11px; }
     .example { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 16px; border: 1px solid #dfe5d9; border-radius: 14px; background: #fffefa; text-decoration: none; }
     .example:hover { border-color: #8ca998; background: #fbfcf7; }
@@ -62,7 +81,24 @@
   <main>
     <section aria-labelledby="intro">
       <h1 id="intro">一句需求，生成可试玩的手机原型</h1>
-      <p class="intro">Agent 自己设计交互、操作浏览器并修改草稿。下面是两次实际生成并通过试玩的版本。</p>
+      <p class="intro">输入一段需求，Agent 会在云端设计交互、试玩并发布原型。</p>
+      <form id="generator" class="generator">
+        <h2>生成新原型</h2>
+        <label for="access-key">访问口令</label>
+        <input id="access-key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128">
+        <label for="requirement">业务需求</label>
+        <textarea id="requirement" placeholder="用户遇到了什么问题？你希望发生什么改变？" maxlength="4000" required></textarea>
+        <button type="submit" disabled>开始生成 ↗</button>
+        <p id="cloud-status" role="status" hidden></p>
+        <p id="cloud-error" role="alert" hidden></p>
+        <div id="cloud-report" class="report" hidden>
+          <h3 id="result-title"></h3>
+          <p id="result-note"></p>
+          <a id="open-cloud-preview" class="open-preview" target="_blank" rel="noopener noreferrer" hidden>全屏试玩 ↗</a>
+          <ol id="cloud-events"></ol>
+        </div>
+      </form>
+      <h2 class="examples-title">已发布示例</h2>
       <div class="examples">
         <a class="example" href="demos/appointment.html">
           <span><strong>赴约 · 到达助手</strong><small>预计迟到时，试试请求保留预约、改乘出租车或改约。</small></span>
@@ -73,11 +109,11 @@
           <span class="cta">试玩 ↗</span>
         </a>
       </div>
-      <p class="local">想输入自己的需求？<a href="https://github.com/KamisamaJin/harness-design-agent#启动">在本机运行工作台</a>。</p>
+      <p class="local"><a href="https://github.com/KamisamaJin/harness-design-agent#启动">本机工作台启动说明</a></p>
     </section>
     <figure class="dock">
-      <div class="phone"><iframe src="demos/appointment.html" title="可操作的赴约原型" sandbox="allow-scripts"></iframe></div>
-      <figcaption>在上方直接试玩预约迟到的场景</figcaption>
+      <div class="phone"><iframe id="demo-frame" src="demos/appointment.html" title="可操作的赴约原型" sandbox="allow-scripts"></iframe></div>
+      <figcaption id="demo-caption">在上方直接试玩预约迟到的场景</figcaption>
     </figure>
   </main>
 </body>

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Workbench } from './src/workbench.mjs';
 import { closeBrowser } from './src/playtest.mjs';
+import { prototypeHeaders } from './src/prototype.mjs';
 
 const project = fileURLToPath(new URL('.', import.meta.url));
 const studioPort = port('PORT', 4173);
@@ -36,16 +37,6 @@ const staticFiles = {
 const studioHeaders = {
   'Content-Security-Policy': "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; frame-src " + browserOrigin + ' ' + previewOrigin,
 };
-const prototypeHeaders = {
-  'Content-Security-Policy': [
-    'sandbox allow-scripts', "default-src 'none'", "script-src 'unsafe-inline'",
-    "style-src 'unsafe-inline'", 'img-src data:', 'font-src data:',
-    "base-uri 'none'", "form-action 'none'",
-  ].join('; '),
-  'Referrer-Policy': 'no-referrer',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-};
-
 function port(name, fallback) {
   const value = Number(process.env[name] || fallback);
   if (!Number.isInteger(value) || value < 1 || value > 65535) throw new Error(`Invalid ${name}.`);

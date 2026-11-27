@@ -15,6 +15,9 @@ coverage/
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
 
 # OS files
 .DS_Store

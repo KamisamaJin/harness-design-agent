@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "harness-design-agent",
+  "main": "src/cloud/worker.mjs",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "browser": { "binding": "BROWSER" },
+  "durable_objects": {
+    "bindings": [{ "name": "STORE", "class_name": "StudioStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StudioStore"] }],
+  "workflows": [
+    { "name": "harness-design-agent-generation", "binding": "GENERATOR", "class_name": "Generation" }
+  ],
+  "vars": {
+    "PAGES_ORIGIN": "https://kamisamajin.github.io",
+    "AI_MODEL": "@cf/qwen/qwen3.8-27b",
+    "DAILY_RUN_LIMIT": "5"
+  }
+}
