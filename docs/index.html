@@ -47,6 +47,7 @@
     .report { margin-top: 14px; }
     .report h3, .report p { margin: 0 0 7px; }
     .report p { color: #506159; font-size: 13px; line-height: 1.6; }
+    .iteration { margin-top: 16px; border-top: 1px solid #dfe5d9; }
     [hidden] { display: none !important; }
     .examples { display: grid; gap: 11px; }
     .example { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 16px; border: 1px solid #dfe5d9; border-radius: 14px; background: #fffefa; text-decoration: none; }
@@ -96,6 +97,11 @@
           <p id="result-note"></p>
           <a id="open-cloud-preview" class="open-preview" target="_blank" rel="noopener noreferrer" hidden>全屏试玩 ↗</a>
           <ol id="cloud-events"></ol>
+        </div>
+        <div id="iteration" class="iteration" hidden>
+          <label id="iteration-label" for="feedback">下一轮修改要求</label>
+          <textarea id="feedback" maxlength="4000" placeholder="告诉 Agent 想改哪一步、哪句话，或补上什么情况。"></textarea>
+          <button id="iterate" type="button">继续迭代 ↗</button>
         </div>
       </form>
       <h2 class="examples-title">已发布示例</h2>

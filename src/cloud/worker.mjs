@@ -27,7 +27,7 @@ function isAuthorized(request, secret) {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-async function start(request, env, store, cors) {
+async function start(request, env, store, cors, parentId) {
   if (!request.headers.get('Content-Type')?.startsWith('application/json')) {
     return data({ error: '需要 JSON 格式的需求。' }, 415, cors);
   }
@@ -35,19 +35,36 @@ async function start(request, env, store, cors) {
   try {
     const body = await request.text();
     if (body.length > 20_000) throw new Error('Too long');
-    brief = readString(JSON.parse(body)?.brief, 'brief', 4000);
+    const input = JSON.parse(body);
+    brief = readString(input?.brief, 'brief', 4000);
   } catch {
     return data({ error: '请输入 1–4000 字的需求。' }, 400, cors);
   }
+  let parent;
+  let base;
+  let baseHtml = null;
+  if (parentId !== undefined) {
+    if (typeof parentId !== 'string' || !reportId.test(parentId)) {
+      return data({ error: '找不到要迭代的版本。' }, 400, cors);
+    }
+    parent = await store.getReport(parentId);
+    base = parent?.revisions?.find(({ number }) => number === parent.result?.revision);
+    if (parent?.status !== 'completed' || !base) {
+      return data({ error: '请选择一个已发布的版本继续迭代。' }, 409, cors);
+    }
+    baseHtml = await store.getDraft(parentId, base.number);
+    if (!baseHtml) return data({ error: '找不到要迭代的原型。' }, 404, cors);
+  }
   const run = {
     id: crypto.randomUUID(), brief, status: 'running', createdAt: new Date().toISOString(),
-    revisions: [], plays: [], events: [], result: null,
+    revisions: base ? [base] : [], plays: [], events: [], result: null,
+    ...(parent ? { parentId, baseRevision: base.number, originalBrief: parent.originalBrief || parent.brief } : {}),
   };
-  const rate = await store.start(run, Math.max(1, Number(env.DAILY_RUN_LIMIT) || 5));
+  const rate = await store.start(run, Math.max(1, Number(env.DAILY_RUN_LIMIT) || 8), baseHtml);
   if (rate === 'busy') return data({ error: '另一个原型正在生成，请稍后重试。' }, 409, cors);
   if (rate === 'quota') return data({ error: '今天的生成次数已用完。' }, 429, cors);
   try {
-    await env.GENERATOR.create({ id: run.id, params: { id: run.id, brief } });
+    await env.GENERATOR.create({ id: run.id, params: { id: run.id, brief, parentId: parentId ?? null } });
   } catch (error) {
     console.error('Workflow start', error.message);
     await store.finish(run.id, '云端任务未能启动。');
@@ -82,7 +99,7 @@ export default {
         ...headers, ...prototypeHeaders, 'Content-Type': 'text/html; charset=utf-8',
       } });
     }
-    if (url.pathname === '/health' && request.method === 'GET') return data({ ok: true }, 200);
+    if (url.pathname === '/health' && request.method === 'GET') return data({ ok: true, iteration: true }, 200);
     if (!url.pathname.startsWith('/api/')) return data({ error: '找不到页面。' }, 404);
 
     const origin = request.headers.get('Origin');
@@ -96,6 +113,8 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (!isAuthorized(request, env.STUDIO_ACCESS_KEY)) return data({ error: '访问口令不正确。' }, 401, cors);
     if (request.method === 'POST' && url.pathname === '/api/runs') return start(request, env, store, cors);
+    const iteration = url.pathname.match(/^\/api\/runs\/([^/]+)\/iterate$/);
+    if (request.method === 'POST' && iteration) return start(request, env, store, cors, iteration[1]);
 
     const route = url.pathname.match(/^\/api\/runs\/([^/]+)(?:\/play\/(\d+)\.jpg)?$/);
     if (request.method === 'GET' && route && reportId.test(route[1])) {

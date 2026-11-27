@@ -12,8 +12,10 @@ export async function replayPage(page, url, steps, width, { signal, screenshotOp
   const trace = [];
   page.on('pageerror', (error) => errors.push(error.message.slice(0, 350)));
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 7000 });
+  const initialText = (await page.locator('body').innerText()).trim().slice(0, 3400);
   let actions = 0;
   let assertionsAfterAction = 0;
+  let newOutcomes = 0;
   const initiallyVisible = new Map();
   for (const step of steps.filter(({ kind }) => kind === 'expect')) {
     initiallyVisible.set(step, await locate(page, step).first().isVisible().catch(() => false));
@@ -30,7 +32,10 @@ export async function replayPage(page, url, steps, width, { signal, screenshotOp
         const target = locate(page, step);
         if (step.kind === 'expect') {
           await target.waitFor({ state: 'visible' });
-          if (actions && !initiallyVisible.get(step)) assertionsAfterAction++;
+          if (actions) {
+            assertionsAfterAction++;
+            if (!initiallyVisible.get(step)) newOutcomes++;
+          }
         } else {
           if (step.kind === 'tap') await target.tap();
           if (step.kind === 'fill') await target.fill(step.value);
@@ -53,5 +58,6 @@ export async function replayPage(page, url, steps, width, { signal, screenshotOp
   const text = (await page.locator('body').innerText()).trim().slice(0, 3400);
   const screenshot = await page.screenshot({ animations: 'disabled', timeout: 5000, ...screenshotOptions });
   const passed = Boolean(text) && !errors.length && layout.content <= width + 2 && trace.every((step) => step.passed);
-  return { trace, errors, layout, text, screenshot, passed, verified: passed && assertionsAfterAction > 0 };
+  const verified = passed && assertionsAfterAction > 0 && (newOutcomes > 0 || text !== initialText);
+  return { trace, errors, layout, text, screenshot, passed, verified };
 }

@@ -4,14 +4,17 @@ const get = (id) => document.getElementById(id);
 const form = get('generator');
 const requirement = get('requirement');
 const key = get('access-key');
-const button = form.querySelector('button');
+const button = form.querySelector('[type=submit]');
 const status = get('cloud-status');
 const error = get('cloud-error');
+const feedback = get('feedback');
+const iterate = get('iterate');
 const url = new URL(location.href);
 const preset = url.searchParams.get('run');
 let resumeId = /^[a-f0-9-]{36}$/.test(preset || '') ? preset : null;
 let pollTimer;
 let pollingErrors = 0;
+let publishedRun;
 
 function say(element, message) {
   element.textContent = message || '';
@@ -22,6 +25,8 @@ function updateForm(busy) {
   button.disabled = busy;
   key.readOnly = busy;
   requirement.readOnly = busy;
+  get('iteration').hidden = busy || !publishedRun;
+  iterate.disabled = busy;
   requirement.required = !resumeId;
   button.textContent = busy ? '正在生成…' : resumeId ? '查看进度' : '开始生成 ↗';
 }
@@ -79,6 +84,16 @@ function render(run) {
     const link = get('open-cloud-preview');
     link.href = published.href;
     link.hidden = false;
+    if (run.status === 'completed') {
+      publishedRun = run;
+      get('iteration-label').textContent = `从版本 ${run.result.revision} 继续迭代`;
+    }
+  } else if (run.parentId && !publishedRun && /^[a-f0-9-]{36}$/.test(run.parentId)) {
+    const frame = get('demo-frame');
+    const baseline = new URL(`/p/${run.parentId}/`, apiOrigin).href;
+    if (frame.src !== baseline) frame.src = baseline;
+    frame.title = '上一版原型';
+    get('demo-caption').textContent = '新版本生成期间，可以继续试玩上一版。';
   }
 }
 
@@ -87,7 +102,7 @@ async function poll(id) {
     const run = await request(`/api/runs/${id}`);
     pollingErrors = 0;
     say(error, '');
-    if (!requirement.value.trim()) requirement.value = run.brief;
+    if (!requirement.value.trim()) requirement.value = run.originalBrief || run.brief;
     render(run);
     if (run.status === 'running') {
       say(status, 'Agent 正在生成和试玩。你可以稍后用此页面链接查看进度。');
@@ -111,22 +126,19 @@ async function poll(id) {
   }
 }
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
+async function startRun(brief, parentId) {
   clearTimeout(pollTimer);
   say(error, '');
   updateForm(true);
-  if (resumeId) {
-    await poll(resumeId);
-    return;
-  }
-  say(status, '正在提交需求。');
+  say(status, parentId ? '正在提交迭代要求。' : '正在提交需求。');
   try {
-    const run = await request('/api/runs', {
+    const endpoint = parentId ? `/api/runs/${parentId}/iterate` : '/api/runs';
+    const run = await request(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ brief: requirement.value.trim() }),
+      body: JSON.stringify({ brief }),
     });
+    if (parentId) feedback.value = '';
     say(get('result-title'), '');
     say(get('result-note'), '');
     get('cloud-report').hidden = true;
@@ -138,6 +150,29 @@ form.addEventListener('submit', async (event) => {
     say(error, failure.message || '暂时无法提交需求。');
     updateForm(false);
   }
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (resumeId) {
+    clearTimeout(pollTimer);
+    say(error, '');
+    updateForm(true);
+    await poll(resumeId);
+  } else {
+    await startRun(requirement.value.trim());
+  }
+});
+
+iterate.addEventListener('click', async () => {
+  if (!publishedRun || !key.reportValidity()) return;
+  const brief = feedback.value.trim();
+  if (!brief) {
+    say(error, '请输入下一轮修改要求。');
+    feedback.focus();
+    return;
+  }
+  await startRun(brief, publishedRun.id);
 });
 
 updateForm(false);

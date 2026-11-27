@@ -7,7 +7,7 @@ export function getStore(env) {
 }
 
 export class StudioStore extends DurableObject {
-  async start(run, dailyLimit) {
+  async start(run, dailyLimit, baseHtml) {
     return this.ctx.storage.transaction(async (store) => {
       const active = await store.get('active');
       if (active && active.until > Date.now()) return 'busy';
@@ -15,11 +15,13 @@ export class StudioStore extends DurableObject {
       const usage = await store.get('usage');
       const count = usage?.day === day ? usage.count : 0;
       if (count >= dailyLimit) return 'quota';
-      await store.put({
+      const entries = {
         active: { id: run.id, until: Date.now() + 12 * 60_000 },
         usage: { day, count: count + 1 },
         [key(run.id, 'report')]: run,
-      });
+      };
+      if (run.baseRevision) entries[key(run.id, `draft:${run.baseRevision}`)] = baseHtml;
+      await store.put(entries);
       return 'started';
     });
   }

@@ -6,6 +6,8 @@
 
 [GitHub Pages](https://kamisamajin.github.io/harness-design-agent/) 上可以输入访问口令和需求，查看 Agent 的生成和试玩进度，在同一页操作结果。云端任务可在关闭页面后继续。回到进度链接时，重新输入口令即可查看。原型通过验证后会生成可直接在手机上打开的链接。
 
+已发布的结果支持继续输入修改要求。Agent 会读取原始需求、上一版代码及试玩路径，基于该版本修改并重新验证。每次发布都会生成一个独立预览链接。
+
 页面还提供两份可以直接试玩的示例。
 
 - [赴约 · 到达助手](https://kamisamajin.github.io/harness-design-agent/demos/appointment.html) 展示预约保留、打车和改约。
@@ -58,7 +60,7 @@ npx wrangler deploy
 npx wrangler secret put STUDIO_ACCESS_KEY
 ```
 
-把 Worker 的 HTTPS 源填入 `docs/cloud-config.js`，并让 `wrangler.jsonc` 的 `PAGES_ORIGIN` 与前端站点的源一致。将 `docs/` 发布到 GitHub Pages。云端每次只运行一项任务，默认每天最多接受五次。模型和浏览器仍受 Cloudflare 账户的额度限制。
+把 Worker 的 HTTPS 源填入 `docs/cloud-config.js`，并让 `wrangler.jsonc` 的 `PAGES_ORIGIN` 与前端站点的源一致。将 `docs/` 发布到 GitHub Pages。云端每次只运行一项任务，默认每天最多接受八次生成或迭代。模型和浏览器仍受 Cloudflare 账户的额度限制。
 
 ## 目录
 
